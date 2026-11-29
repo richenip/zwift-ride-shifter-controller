@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch Zwift Shifter runtime Standby state for persistent sync
+
+[Path]
+PathChanged=/run/zwift-shifter/state.json
+
+[Install]
+WantedBy=multi-user.target

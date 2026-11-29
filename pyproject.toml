@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zwift-shifter"
+version = "1.0.0"
+description = "Headless Raspberry Pi Zero W BLE controller bridging Zwift Ride shifters to Zwift Cog virtual shifting."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "bleak>=0.21.1",
+]
+
+[project.scripts]
+zwift-shifter = "zwift_shifter.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["zwift_shifter*"]

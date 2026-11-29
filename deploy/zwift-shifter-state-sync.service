@@ -1,0 +1,6 @@
+[Unit]
+Description=Persist Zwift Shifter Standby state to /boot/firmware (OverlayFS-safe)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/zwift-shifter/deploy/persist-state.sh

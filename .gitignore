@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Local config & state overrides
+config.toml
+*.local.toml
+state.json
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

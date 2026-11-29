@@ -1,0 +1,98 @@
+# Zwift Ride Shifter Controller Configuration
+# Copy to /etc/zwift-shifter/config.toml on your Raspberry Pi Zero W
+# (or pass --config /path/to/config.toml).
+
+[devices]
+# Optional: pin exact Bluetooth MAC addresses (e.g., "AA:BB:CC:DD:EE:FF")
+# for instant reconnection. Leave empty ("") for automatic BLE discovery.
+shifter_address = ""
+trainer_address = ""
+
+# Optional case-insensitive name filters used during auto-discovery.
+# Zwift Ride handlebars advertise as "Zwift SF2" (or "Zwift Ride").
+shifter_name_prefixes = ["Zwift SF2", "Zwift Ride"]
+trainer_name_prefixes = ["KICKR", "ZWIFT HUB", "VICTORY", "DIRETO", "TACX", "WAHOO", "ELITE"]
+
+# Trainer control backend:
+#   "auto"  - Prefer native Zwift Virtual Shifting (0xFC82 / 00000001-19ca-...),
+#             fall back to standard FTMS (0x1826) if unavailable.
+#   "zwift" - Native Zwift Virtual Shifting only (Zwift Cog / Zwift Ready trainers).
+#   "ftms"  - Standard Bluetooth FTMS target resistance fallback.
+trainer_protocol = "auto"
+
+# Linux BlueZ adapter name (usually "hci0" on Raspberry Pi Zero W).
+ble_adapter = "hci0"
+
+[shifting]
+# Paddle button mapping style:
+#   "sequential" - Zwift Ride default: Right paddles = gear up (+1 harder),
+#                  Left paddles = gear down (-1 easier).
+#   "up_down"    - Top paddles (L/R) = gear up (+1), bottom paddles (L/R) = gear down (-1).
+#   "shimano_2x" - Right paddles = +/-1 gear, Left paddles = +/-4 gears (virtual front ring).
+shift_style = "sequential"
+
+# Starting gear index (1-based) on boot / reset.
+# Gear 12 corresponds to a comfortable 2.40 ratio in the default 24-speed table.
+initial_gear = 12
+
+# Debounce interval in milliseconds to prevent accidental double-shifts.
+debounce_ms = 60
+
+# Hold-to-repeat shifting: hold a paddle down to shift continuously.
+# Set repeat_initial_ms = 0 to disable hold-to-repeat.
+repeat_initial_ms = 400
+repeat_interval_ms = 180
+
+# Zwift Ride button that toggles Standby mode (releases trainer for Wahoo X ERG).
+# Set to "NONE" to disable handlebar standby toggle.
+standby_button = "Y"
+standby_debounce_ms = 350
+
+# Optional custom gear ratio table. Leave empty [] to use the official
+# 24-speed Zwift virtual shifting ratios (0.75 to 5.49).
+custom_gear_ratios = []
+
+[rider]
+# Physical parameters sent in Zwift HubCommand PhysicalParam packets.
+rider_weight_kg = 75.0
+bike_weight_kg = 9.0
+
+# Standalone Simulation Mode initialization:
+# Set true if riding headless WITHOUT Zwift/Rouvy/MyWhoosh controlling the trainer grade.
+# Sends an initial SimulationParam packet (flat road) so virtual gear changes immediately
+# change pedaling resistance. Set false if another app controls road grade.
+init_simulation_mode = true
+sim_grade_percent = 0.0
+sim_wind_mps = 0.0
+sim_crr = 0.004
+sim_cwa = 0.51
+
+[supervisor]
+# BLE scan window (seconds) when searching for a disconnected device.
+# Scanning stops automatically once both devices are connected (keeps Pi Zero W Wi-Fi stable).
+scan_timeout_s = 6.0
+
+# Reconnect backoff (seconds) when a device is asleep or powered off.
+reconnect_min_delay_s = 1.5
+reconnect_max_delay_s = 10.0
+
+# Periodically re-send current gear ratio to trainer (seconds, 0 = disabled).
+# Useful if trainer resets state silently.
+gear_refresh_interval_s = 0.0
+
+# Persistent Standby state paths (supports both normal RW root and read-only OverlayFS).
+state_file = "/var/lib/zwift-shifter/state.json"
+persistent_state_read_paths = ["/boot/firmware/zwift-shifter-state.json", "/var/lib/zwift-shifter/state.json"]
+runtime_state_sync_file = "/run/zwift-shifter/state.json"
+
+[http]
+# Lightweight headless status & control web server (zero external deps).
+enabled = true
+host = "0.0.0.0"
+port = 8080
+
+[logging]
+# DEBUG, INFO, WARNING, ERROR
+level = "INFO"
+# Log raw BLE hex frames for protocol troubleshooting.
+debug_ble = false
